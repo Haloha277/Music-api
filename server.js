@@ -4,7 +4,17 @@ const axios = require('axios');
 const CryptoJS = require('crypto-js');
 
 const app = express();
-app.use(cors({ origin: '*', optionsSuccessStatus: 200 }));
+
+// ==========================================
+// CORS LONGGAR (ANTI "FAILED TO FETCH")
+// ==========================================
+app.use(cors({
+    origin: '*',
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+    optionsSuccessStatus: 200
+}));
+app.options('*', cors());
 app.use(express.json());
 
 const JIOSAAVN_BASE = 'https://www.jiosaavn.com/api.php';
@@ -23,13 +33,10 @@ function decryptMediaUrl(encryptedUrl) {
         );
         const url = decrypted.toString(CryptoJS.enc.Utf8);
         if (!url || url.length < 10) return null;
-        // Upgrade ke 320kbps jika memungkinkan
         return url
             .replace(/_96_p\.mp4$/, '_320.mp4')
             .replace(/_96\.mp4$/, '_320.mp4')
-            .replace(/_160\.mp4$/, '_320.mp4')
-            .replace(/_96_p\.mp3$/, '_320.mp4')
-            .replace(/_96\.mp3$/, '_320.mp4');
+            .replace(/_160\.mp4$/, '_320.mp4');
     } catch (e) {
         return null;
     }
